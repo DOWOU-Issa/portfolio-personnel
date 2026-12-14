@@ -36,6 +36,54 @@
   <div class="toolbar"><input type="search" id="searchBar" class="search" placeholder="Rechercher un projet..." aria-label="Rechercher un projet..."><span class="count" id="count"></span></div>
 <div class="grid-cards">
 
+<div class="project-card">
+    <div class="project-header">
+        <h2>Détection d'anomalies sur capteurs</h2>
+        <span class="project-badge">Machine Learning</span>
+    </div>
+    <p>Détecteur de pannes pour une pompe industrielle : il apprend le fonctionnement normal heure par heure et indique la grandeur en cause. Données entièrement simulées, pour mesurer précisément ce qu'il trouve et ce qu'il rate.</p>
+    <div class="project-tech">
+        <span class="tech-tag">Python</span><span class="tech-tag">NumPy</span><span class="tech-tag">pandas</span><span class="tech-tag">scikit-learn</span><span class="tech-tag">FastAPI</span>
+    </div>
+    <div class="project-features">
+        <ul>
+            <li>Profil normal, écarts et score lisible sur 12 variables</li><li>Comparaison avec Isolation Forest et un seuil simple</li><li>API FastAPI (POST /detect) validée par 19 tests</li><li>Tableau de bord interactif et notebook exécuté</li>
+        </ul>
+    </div>
+    <div class="project-stats">
+        <div class="stat"><span class="stat-value">9/9</span><span class="stat-label">Pannes détectées</span></div><div class="stat"><span class="stat-value">0,04</span><span class="stat-label">Fausse alerte/jour</span></div><div class="stat"><span class="stat-value">55 min</span><span class="stat-label">Délai médian</span></div>
+    </div>
+    <div class="project-links">
+        <a href="projets/Detection-anomalies-capteurs.html" class="btn btn-primary">Voir le projet</a>
+        <a href="https://dowou-issa.github.io/capteurs-anomalies/dashboard/index.html" target="_blank" class="btn btn-secondary">Tableau de bord</a>
+        <a href="https://github.com/DOWOU-Issa/capteurs-anomalies" target="_blank" class="btn btn-secondary">Code source</a>
+    </div>
+</div>
+
+<div class="project-card">
+    <div class="project-header">
+        <h2>Prix des denrées au Togo</h2>
+        <span class="project-badge">Analyse de données</span>
+    </div>
+    <p>Dix ans de prix des denrées de base sur les marchés togolais (données PAM) : tendance, saisonnalité, écarts régionaux et prévision.</p>
+    <div class="project-tech">
+        <span class="tech-tag">Python</span><span class="tech-tag">pandas</span><span class="tech-tag">statsmodels</span><span class="tech-tag">seaborn</span>
+    </div>
+    <div class="project-features">
+        <ul>
+            <li>Panel constant de 36 marchés pour éviter un biais de composition</li><li>Saisonnalité soudure / récolte et écarts par région</li><li>Prévision SARIMA comparée à une référence naïve</li><li>Observatoire interactif des prix</li>
+        </ul>
+    </div>
+    <div class="project-stats">
+        <div class="stat"><span class="stat-value">51 179</span><span class="stat-label">Relevés de prix</span></div><div class="stat"><span class="stat-value">36</span><span class="stat-label">Marchés suivis</span></div><div class="stat"><span class="stat-value">4,3 %</span><span class="stat-label">Erreur SARIMA</span></div>
+    </div>
+    <div class="project-links">
+        <a href="projets/Prix-denrees-Togo.html" class="btn btn-primary">Voir le projet</a>
+        <a href="projets/Observatoire-prix-Togo.html" class="btn btn-secondary">Observatoire</a>
+        <a href="https://github.com/DOWOU-Issa/prix-denrees-togo" target="_blank" class="btn btn-secondary">Code source</a>
+    </div>
+</div>
+
  <div class="project-card">
     <div class="project-header">
         <h2>AG News : TF-IDF contre DistilBERT</h2>
