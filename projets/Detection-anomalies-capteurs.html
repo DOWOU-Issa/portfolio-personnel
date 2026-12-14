@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Détection d'anomalies sur capteurs industriels — Dowou Issa</title>
+  <meta name="description" content="Pompe simulée sur 30 jours, 9 pannes de 5 types : 9/9 détectées avec 0,04 fausse alerte par jour. Notebook, API FastAPI et tableau de bord.">
+  <meta name="theme-color" content="#070b10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/css/theme.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dowou Issa">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Détection d'anomalies sur capteurs industriels — Dowou Issa">
+  <meta property="og:description" content="Pompe simulée sur 30 jours, 9 pannes de 5 types : 9/9 détectées avec 0,04 fausse alerte par jour. Notebook, API FastAPI et tableau de bord.">
+  <meta property="og:url" content="https://dowou-issa.github.io/portfolio-personnel/projets/Detection-anomalies-capteurs.html">
+  <meta property="og:image" content="https://dowou-issa.github.io/portfolio-personnel/assets/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dowou-issa.github.io/portfolio-personnel/projets/Detection-anomalies-capteurs.html">
+</head>
+<body data-net="page">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-head"><div class="in"><a class="brand" href="../index.html">dowou<i>.</i>issa</a>
+    <nav aria-label="Navigation principale"><ul class="site-nav"><li><a href="../index.html">accueil</a></li><li><a href="../cv.html">cv</a></li><li><a href="../projets/projets.html" aria-current="page">projets</a></li><li><a href="../github.html">github</a></li><li><a href="../video.html">vidéos</a></li><li><a href="../contact.html">contact</a></li></ul></nav></div></header>
+  <main id="contenu" class="wrap">
+    <header class="p-head">
+      <p class="path reveal"><a href="projets.html">~/projets</a>/<span>detection-anomalies-capteurs</span></p>
+      <h1 class="title reveal d1">Repérer une panne <em>avant qu'elle ne coûte cher</em>.</h1>
+      <div class="p-meta reveal d2"><span>contexte <b>Projet personnel · données entièrement simulées</b></span><span>outils <b>Python, scikit-learn, FastAPI, pytest</b></span></div>
+    </header>
+
+    <section class="tldr reveal d3" aria-label="Résumé en 30 secondes">
+      <div><h2>Problème</h2><p>Une pompe industrielle mesure température, vibration, pression et courant toutes les 5 minutes. Comment signaler une panne qui s'installe, en disant quelle grandeur pose problème, sans multiplier les fausses alertes ?</p></div>
+      <div><h2>Ce que j'ai fait</h2><p>Un simulateur de 30 jours avec 9 incidents de 5 types, un détecteur qui apprend le fonctionnement normal heure par heure, une API FastAPI, un notebook d'analyse et un tableau de bord interactif.</p></div>
+      <div class="res"><h2>Résultat</h2><strong>9/9</strong><p>incidents détectés, 0,04 fausse alerte par jour, délai médian de 55 minutes. Isolation Forest en trouve 5 sur 9, un seuil simple par capteur 7 sur 9.</p></div>
+    </section>
+
+    <div class="p-layout">
+      <nav class="p-toc" aria-label="Sections">
+        <a href="#donnees">données</a><a href="#methode">méthode</a><a href="#resultats">résultats</a><a href="#outils">API et tableau de bord</a><a href="#conclusion">conclusion</a>
+        <a class="btn p" href="https://github.com/DOWOU-Issa/capteurs-anomalies" target="_blank" rel="noopener">Code sur GitHub</a>
+      </nav>
+      <div>
+        <section class="p-sec" id="donnees">
+          <h2><small>données</small>Des données simulées, pour savoir ce qu'on rate</h2>
+          <div class="kpis">
+            <div><strong>30 jours</strong><span>une mesure toutes les 5 minutes</span></div>
+            <div><strong>4</strong><span>capteurs : température, vibration, pression, courant</span></div>
+            <div><strong>9</strong><span>incidents de 5 types</span></div>
+            <div><strong>7 jours</strong><span>sains, seuls vus par le modèle</span></div>
+          </div>
+          <p>Les 5 types de pannes sont la surchauffe, l'usure de roulement, le pic de pression, le capteur bloqué et la fuite. Je connais le début et la fin de chaque incident, donc je peux dire exactement ce que le détecteur trouve, ce qu'il rate, et au bout de combien de temps.</p>
+          <p class="note">Ce sont des données simulées, pas des mesures réelles : le bruit est propre et les pannes nettes. Les limites sont détaillées plus bas.</p>
+        </section>
+
+        <section class="p-sec" id="methode">
+          <h2><small>méthode</small>Apprendre le « normal », mesurer l'écart</h2>
+          <ul>
+            <li><strong>Profil normal :</strong> moyenne de chaque capteur par demi-heure sur la semaine saine, car la pompe tourne plus en journée que la nuit.</li>
+            <li><strong>Variables :</strong> pour chaque capteur, sur la dernière heure, l'écart au profil, la moyenne de cet écart et l'écart-type de la mesure brute (un capteur bloqué a un écart-type nul), soit 12 variables.</li>
+            <li><strong>Score :</strong> le plus grand écart normalisé parmi ces 12 variables. Un technicien le comprend, et il indique la grandeur en cause.</li>
+            <li><strong>Seuil et alerte :</strong> 99,9 % de la semaine saine reste en dessous du seuil, et une alerte demande au moins 3 mesures anormales de suite (15 minutes).</li>
+          </ul>
+          <figure class="fig"><div class="pad"><img src="../assets/images/projets/capteurs/01_tableau_de_bord.png" alt="Tableau de bord : courbes des quatre capteurs, incidents colorés par type et score d'anomalie au-dessus du seuil" loading="lazy"></div><figcaption>Tableau de bord (jeu de développement) : les bandes colorées sont les incidents, les repères rouges les alertes du détecteur.</figcaption></figure>
+        </section>
+
+        <section class="p-sec" id="resultats">
+          <h2><small>résultats</small>Comparé honnêtement à deux références</h2>
+          <div class="tbl" tabindex="0" role="region" aria-label="Tableau défilant"><table>
+            <thead><tr><th>Jeu</th><th>Méthode</th><th>Incidents trouvés</th><th>Fausses alertes / jour</th><th>Délai médian</th></tr></thead>
+            <tbody>
+              <tr class="best"><td>Développement</td><td>Détecteur final</td><td>9/9</td><td>0,04</td><td>55 min</td></tr>
+              <tr><td>Développement</td><td>Isolation Forest</td><td>5/9</td><td>0,04</td><td>150 min</td></tr>
+              <tr><td>Développement</td><td>Seuil global par capteur</td><td>7/9</td><td>0</td><td>75 min</td></tr>
+              <tr class="best"><td>Validation</td><td>Détecteur final</td><td>9/9</td><td>0,17</td><td>65 min</td></tr>
+              <tr><td>Validation</td><td>Isolation Forest</td><td>4/9</td><td>0</td><td>168 min</td></tr>
+              <tr><td>Validation</td><td>Seuil global par capteur</td><td>7/9</td><td>0</td><td>125 min</td></tr>
+            </tbody>
+          </table></div>
+          <p>Sur 5 autres simulations (autres graines, incidents décalés), le détecteur trouve 9 incidents sur 9 à chaque fois, avec 0,04 à 0,26 fausse alerte par jour et un délai médian de 55 à 65 minutes.</p>
+          <p class="note">J'ai conçu la méthode en regardant le jeu de développement. Le jeu de validation et les 5 simulations n'ont servi qu'à vérifier, sans réglage. Mon premier essai (Isolation Forest sur les mesures brutes) ne trouvait que 4 incidents sur 9 : je l'ai gardé dans le tableau pour la comparaison.</p>
+        </section>
+
+        <section class="p-sec" id="outils">
+          <h2><small>API et tableau de bord</small>Utilisable, pas seulement un notebook</h2>
+          <ul>
+            <li>Une <strong>API FastAPI</strong> : <code>POST /detect</code> renvoie pour chaque mesure un score, un statut (échauffement, normal, anomalie, alerte) et la grandeur en cause. Les trous, le désordre ou les valeurs manquantes renvoient une erreur 422 claire. <strong>19 tests</strong> couvrent l'API et le cœur du détecteur.</li>
+            <li>Un <strong>notebook</strong> déjà exécuté, lisible directement sur GitHub.</li>
+            <li>Un <strong>tableau de bord</strong> autonome, avec choix du jeu de données, zoom sur chaque incident et mode sombre.</li>
+          </ul>
+          <p><a class="btn p" href="https://dowou-issa.github.io/capteurs-anomalies/dashboard/index.html" target="_blank" rel="noopener">Ouvrir le tableau de bord</a></p>
+        </section>
+
+        <section class="p-sec" id="conclusion">
+          <h2><small>conclusion</small>Ce que j'en retiens et ce qui reste à faire</h2>
+          <ul>
+            <li>Des <strong>variables bien choisies</strong> (l'écart au profil normal) comptent plus que le choix du modèle : le même seuil passe de 4 à 9 incidents trouvés.</li>
+            <li>Un score <strong>lisible</strong> qui nomme la grandeur en cause est plus utile à un technicien qu'un score opaque.</li>
+            <li>Il faut <strong>valider hors du jeu de réglage</strong> et publier aussi ce qui ne marche pas.</li>
+          </ul>
+          <p class="note">Limites : données simulées, un seul régime de fonctionnement (un arrêt planifié serait signalé comme anormal), capteur bloqué détecté de justesse, fausses alertes non nulles et délai minimum d'environ 10 minutes. Le détecteur dit quelle grandeur s'éloigne du normal, pas la cause réelle de la panne.</p>
+        </section>
+
+        <nav class="next" aria-label="Autres projets data">
+          <a href="Observatoire-prix-Togo.html"><small>projet data</small><b>Observatoire des prix au Togo</b></a>
+          <a href="Prix-denrees-Togo.html"><small>projet data</small><b>Prix des denrées au Togo</b></a>
+        </nav>
+
+      </div>
+    </div>
+  </main>
+  <footer class="site-foot"><div class="in"><span>© 2026 Dowou Issa</span><span><a href="https://github.com/DOWOU-Issa" target="_blank" rel="noopener">github.com/DOWOU-Issa</a> · <a href="https://www.linkedin.com/in/issa-dowou-4abbaa3a1" target="_blank" rel="noopener">linkedin</a> · <a href="mailto:dowouissa69@gmail.com">dowouissa69@gmail.com</a></span></div></footer>
+  <script src="../assets/js/net3d.js" defer></script>
+  <script src="../assets/js/palette.js" defer></script>
+  <script src="../assets/js/motion.js" defer></script>
+</body>
+</html>
