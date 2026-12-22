@@ -41,7 +41,7 @@
 
     <div class="p-layout">
       <nav class="p-toc" aria-label="Sections">
-        <a href="#donnees">données</a><a href="#exploration">exploration</a><a href="#modeles">modèles</a><a href="#resultats">résultats</a><a href="#conclusion">conclusion</a>
+        <a href="#donnees">données</a><a href="#exploration">exploration</a><a href="#modeles">modèles</a><a href="#resultats">résultats</a><a href="#conclusion">conclusion</a><a href="#pipeline">pipeline</a>
         <a class="btn p" href="https://github.com/DOWOU-Issa/churn-prediction-telecom" target="_blank" rel="noopener">Code sur GitHub</a>
       </nav>
       <div>
@@ -51,7 +51,7 @@
             <div><strong>2 334 059</strong><span>clients</span></div>
             <div><strong>19</strong><span>variables</span></div>
             <div><strong>18,75 %</strong><span>de churn</span></div>
-            <div><strong>80 / 20</strong><span>train / test stratifié</span></div>
+            <div><strong>80 / 20</strong><span>train / test aléatoire</span></div>
           </div>
           <p>Variables de consommation (montant, fréquence de recharge, revenu, volume data, régularité) et variables qualitatives (région, ancienneté). Les valeurs manquantes sont remplacées par la moyenne pour les variables quantitatives et par « Inconnu » pour les qualitatives.</p>
           <figure class="fig"><div class="pad"><img src="../assets/images/projets/churn/churn_distribution.png" alt="Répartition des clients : 81,25 % restent, 18,75 % partent" loading="lazy"></div><figcaption>Répartition de la variable cible : 1 896 360 clients restent, 437 699 partent.</figcaption></figure>
@@ -100,6 +100,18 @@
             <li>Elle prédit 2,3 M de clients en quelques secondes, là où le KNN doit comparer chaque client à tout le jeu d'entraînement.</li>
           </ul>
           <p class="note">Limite : le rappel reste autour de 60 %, donc 4 départs sur 10 passent inaperçus. Prochaine étape : rééquilibrer les classes ou ajuster le seuil de décision selon le coût d'un client perdu.</p>
+        </section>
+
+        <section class="p-sec" id="pipeline">
+          <h2><small>reproductibilité</small>Un pipeline testé, en plus du notebook</h2>
+          <p>Le notebook montre la démarche ; le dépôt contient aussi un script reproductible (<code>src/churn_pipeline.py</code>) qui applique les bonnes pratiques d'évaluation :</p>
+          <ul>
+            <li>découpage <strong>stratifié</strong> 60 / 20 / 20 (entraînement, validation, test) ;</li>
+            <li>imputation et normalisation <strong>apprises sur l'entraînement uniquement</strong>, pour éviter toute fuite d'information vers le test ;</li>
+            <li>pénalité et <em>C</em> choisis sur la validation, jamais sur le test ;</li>
+            <li><strong>seuil de décision</strong> optimisé sur le F1 du churn, avec classes pondérées.</li>
+          </ul>
+          <p>Le script est couvert par 8 tests automatiques (<code>pytest</code>, sur données synthétiques) exécutés à chaque envoi par GitHub Actions. Le jeu de données réel n'étant pas publié, les chiffres de cette page proviennent du notebook ; le pipeline sert à rejouer la méthode sur vos propres données.</p>
         </section>
 
         <nav class="next" aria-label="Autres projets data">
